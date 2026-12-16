@@ -535,8 +535,8 @@
       "total": 23
     },
     "branches": {
-      "covered": 73,
-      "total": 74
+      "covered": 76,
+      "total": 76
     }
   },
   "src/worker/launch.ts": {
@@ -589,8 +589,8 @@
       "total": 206
     },
     "branches": {
-      "covered": 1358,
-      "total": 1368
+      "covered": 1360,
+      "total": 1369
     }
   }
 }

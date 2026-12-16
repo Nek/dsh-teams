@@ -62,3 +62,19 @@ for(const interval of [undefined,25])test('idle lanes respect '+(interval??200)+
  t.mock.timers.tick(1);for(let i=0;i<50&&claims<4;i++)await new Promise(r=>setImmediate(r));assert.equal(claims,4);
  await w.drain();t.mock.timers.tick(1000);await new Promise(r=>setImmediate(r));assert.equal(claims,4);
 });
+
+test('an idle jobs lane ignores a duplicate result after the attempt exits', async t => {
+  const f = await fixture(t);
+  const finish = t.mock.method(f.store, 'finish');
+  const id = f.store.submit('/p', 'mira', [{}]);
+  const worker = await f.startWorker({
+    store: f.store,
+    execute: async () => ({response: 'done', stopReason: 'end_turn'}),
+    send: async () => ''
+  });
+  await until(() => f.store.getJob(id).state === 'completed' && f.handles.get('reporting:jobs').children.length === 0);
+  f.handles.get('reporting:jobs').send({type: 'RESULT', outcome: {error: 'late result'}});
+  await worker.drain();
+  assert.equal(finish.mock.callCount(), 1);
+  assert.equal(f.store.getJob(id).state, 'completed');
+});

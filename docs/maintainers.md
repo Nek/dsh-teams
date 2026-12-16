@@ -45,22 +45,20 @@ The surviving installer mutation returns undefined instead of null when a link c
 
 ## Dependencies
 
-[MIT](../LICENSE) covers DSH Teams code and documentation. Third-party components retain their own terms. The source release includes the patched Posipaki archive and patch. Keep the [Posipaki MIT notice](../dependencies/posipaki-retention/LICENSE) with them. The [upstream README](https://github.com/muromec/posipaki/blob/91461cd1e97fb152d96e5a6452d7c7f478f039f4/README.md#license) declares MIT.
-
-Setup downloads the remaining dependencies separately. If distributing a built installation, review all included packages and preserve their required licenses and notices.
+[MIT](../LICENSE) covers DSH Teams. Third-party components retain their own terms. Keep the [Posipaki MIT notice](../patches/posipaki.LICENSE) with the patch. Preserve all required notices when distributing a built installation.
 
 - [acp-connector](https://github.com/galiprandi/acp-connector) 0.12.1 supplies the bridge, A2A and reminder tools under MIT. The root npm lockfile pins its prebuilt package. The [installer](../scripts/install-adapter.mjs) creates a relative link at the existing adapter path so staged updates and rollbacks work. Version 0.34.0 migrates session and schedule storage and replaces the reminder tools. Test migration and rollback before upgrading.
 - The scoped `node-telegram-bot-api` override removes the deprecated request stack. DSH Teams uses local HTTP. The package check verifies the bridge loads with the override. Telegram delivery is untested.
 - Node supplies SQLite. The [lockfile](../package-lock.json) pins the MCP SDK (MIT), ACP SDK (Apache-2.0), `fs-ext` (MIT) and build tools. Harness and Codex are external prerequisites.
-- [Posipaki](https://github.com/muromec/posipaki) supplies the actor runtime. The lockfile pins the bundled archive by integrity hash.
+- [Posipaki](https://github.com/muromec/posipaki) supplies the actor runtime. The root npm lockfile pins its published package.
 
 ### Posipaki retention patch
 
-Version `0.47.0-retention.1` combines upstream `91461cd1e97fb152d96e5a6452d7c7f478f039f4` with the [local patch](../dependencies/posipaki-retention/upstream.patch). A `WeakMap` lets ended contexts be collected once handles are released. Live parents drop exited children after notification dispatch so other exit observers still run. Reflection and wire protocols stay unchanged.
+Until [upstream issue #1](https://github.com/muromec/posipaki/issues/1) is fixed, npm runs [patch-package](https://github.com/ds300/patch-package) automatically after installation. Keep install scripts enabled. The [patch](../patches/posipaki+0.47.0.patch) lets unused actor state be collected and releases child subscriptions after exit notifications finish.
 
-`npm run test:retention` checks actor lifecycles and garbage collection. It also restores strong storage, retained child bookkeeping and premature unsubscription in disposable copies. Each must fail by assertion. A timeout is insufficient.
+Installation and updates run the retention checks in `npm run test:package`. For changes to the patch, run `npm run test:retention` too. It verifies that three deliberate regressions fail by assertion in disposable copies.
 
-To reproduce the archive, run `bash dependencies/posipaki-retention/rebuild.sh`. It checks out the pinned revision, installs locked dependencies, applies the patch, then builds, tests and packs in a retained temporary directory. It leaves the bundled archive intact and publishes nothing.
+To retire the patch, test the unmodified upstream release in a clean checkout. Remove the patch and postinstall hook together, drop `patch-package` if unused, and refresh the lockfile. Run the package checks, full suite and soak. Keep the behavioral tests and adapt the negative controls to the new implementation.
 
 ## Privacy and sharing
 

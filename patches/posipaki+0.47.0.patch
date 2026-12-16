@@ -1,0 +1,45 @@
+diff --git a/node_modules/posipaki/dist/define-actor-DR1P1PA5.js b/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
+index 260e1dc..5ab2f10 100644
+--- a/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
++++ b/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
+@@ -33,7 +33,7 @@ async function assembleActor(config, plugins, addPlugins) {
+ 	return cur;
+ }
+ function defineActor(config) {
+-	const actorCtxMap = /* @__PURE__ */ new Map();
++	const actorCtxMap = /* @__PURE__ */ new WeakMap();
+ 	function makeRuntime(assembly) {
+ 		return async function* (ctx, args) {
+ 			let done = false;
+@@ -91,7 +91,7 @@ function defineActor(config) {
+ 					return child;
+ 				}
+ 			};
+-			actorCtxMap.set(ctx.id, actorCtx);
++			actorCtxMap.set(ctx.self, actorCtx);
+ 			/**
+ 			* Lifecycle hooks are the actor's own control flow: if one throws, the
+ 			* state machine is half-applied, so the error is fatal — `onError` still
+@@ -161,7 +161,7 @@ function defineActor(config) {
+ 		};
+ 	}
+ 	function attachReflection(proc, reflectionMethods) {
+-		const actorCtx = actorCtxMap.get(proc.id);
++		const actorCtx = actorCtxMap.get(proc);
+ 		if (actorCtx) proc.$reflection = actorCtx.reflection;
+ 		if (!reflectionMethods) return;
+ 		const refl = proc.$reflection;
+diff --git a/node_modules/posipaki/dist/process.async-B1FqZyD1.js b/node_modules/posipaki/dist/process.async-B1FqZyD1.js
+index 9079f5d..3fd6f94 100644
+--- a/node_modules/posipaki/dist/process.async-B1FqZyD1.js
++++ b/node_modules/posipaki/dist/process.async-B1FqZyD1.js
+@@ -431,6 +431,9 @@ var AsyncProcess = class AsyncProcess {
+ 	/** Handles a child's emitted message: EXIT cleanup + forward to the queue. */
+ 	pvtChildMessage(msg, sender) {
+ 		if (msg.type === "EXIT") {
++			const unsub = this.pvtAdoptUnsubs.get(sender.fromId);
++			this.pvtAdoptUnsubs.delete(sender.fromId);
++			if (unsub) queueMicrotask(unsub);
+ 			const idx = this.children.findIndex((p) => p.id === sender.fromId);
+ 			if (idx >= 0) this.children.splice(idx, 1);
+ 			const orphans = msg.orphans;

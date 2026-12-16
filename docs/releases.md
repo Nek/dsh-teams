@@ -4,7 +4,7 @@
 
 [Install on macOS](../README.md#quick-start-on-macos) and ask Codex to coordinate persistent DeepSeek Harness chats. This release includes desktop 0.3 support, stable Git updates, [version checks](../README.md#version-and-updates) and [local tests](maintainers.md#build-and-test).
 
-DSH Teams is available under [MIT](../LICENSE). The bundled actor runtime carries its own [Posipaki notice](../dependencies/posipaki-retention/LICENSE).
+DSH Teams is available under [MIT](../LICENSE). The bundled actor runtime carries its own [Posipaki notice](https://github.com/Nek/dsh-teams/blob/v1.0.2/dependencies/posipaki-retention/LICENSE).
 
 For an existing installation with a different Git history, see [migration precautions](install.md#updating).
 
