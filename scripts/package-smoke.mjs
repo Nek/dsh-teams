@@ -46,3 +46,20 @@ test('built MCP, CLI and worker entrypoints load and preserve the external contr
   await assert.rejects(stat(join(f.root, '.runtime/reporting.pid')), /ENOENT/);
   await invoke('team_lifecycle', {project: f.project, action: 'stop'});
 });
+
+test('installed adapter loads and advertises the peer and scheduling tools offline', async () => {
+  const dist = join(process.cwd(), '.runtime/acp-connector/dist');
+  assert.equal(typeof (await import(join(dist, 'bridge.js'))).run, 'function');
+  for (const [file, variable, expected] of [
+    ['a2a-mcp.js', 'A2A_BASE_URL', ['list_remote_agents', 'send_message']],
+    ['reminders-mcp.js', 'REMINDERS_API_URL', ['reminder_create', 'reminder_list', 'reminder_update', 'reminder_cancel', 'cron_create', 'cron_list', 'cron_update', 'cron_delete']]
+  ]) {
+    const client = new Client({name:'adapter-smoke', version:'1'});
+    try {
+      await client.connect(new StdioClientTransport({
+        command: process.execPath, args: [join(dist, file)], env: {[variable]:'http://127.0.0.1:1'}
+      }));
+      assert.deepEqual((await client.listTools()).tools.map(tool => tool.name).sort(), expected.sort());
+    } finally { await client.close(); }
+  }
+});

@@ -23,6 +23,8 @@ On first install, setup builds and smoke-tests the package, registers the local 
 
 ## Updating
 
+The npm adapter replaces the separate Git checkout used in 1.0.2. The updater keeps the previous adapter in its rollback folder. For manual recovery with the new source, stop adapters and drain work first. If `.runtime/acp-connector` is an old checkout, move it intact to a private backup before running `npm run setup`. Setup refuses to overwrite an existing checkout or unrelated link.
+
 Use the [update steps](../README.md#version-and-updates) in a clean clone with read access to a trusted `origin`. The updater runs code from that remote. Keep Harness open and signed in if the bridge is installed. Start no new work during the update. Without mise, use `node scripts/update.mjs` and `node dist/cli.js --version` with the pinned prerequisites on PATH.
 
 The updater checks the newest stable tag, package version and fast-forward history. It builds and tests a separate copy before swapping files. It checks for active work, attachments, changed identities, local edits and registration or skill conflicts. Review any changed mise config before trusting it.

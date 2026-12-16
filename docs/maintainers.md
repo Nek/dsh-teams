@@ -4,7 +4,7 @@ Start with the [architecture](architecture.md) and [contributor instructions](..
 
 ## Build and test
 
-Run from the repository root. `npm run setup` installs the locked dependencies, compiles TypeScript and builds the adapter. It does not register anything in Codex.
+Run from the repository root. `npm run setup` installs the locked dependencies, compiles TypeScript and links the packaged adapter. It does not register anything in Codex.
 
 ```sh
 npm run setup
@@ -17,7 +17,7 @@ npm run check:privacy
 ```
 
 - `npm test` builds, type-checks, runs the behavioral suite and enforces coverage. Use `npm run test:ts` for a faster pass without coverage.
-- The tests use temporary directories, real SQLite and file locks, MCP and ACP clients, and simulated Harness and queue endpoints. They cover identity, routing, cancellation, actor lifetimes, reporting recovery, installation, privacy and approval boundaries. The package check exercises built entrypoints. The soak exercises repeated work, database backup and configuration restoration.
+- The tests use temporary directories, real SQLite and file locks, MCP and ACP clients, and simulated Harness and queue endpoints. They cover identity, routing, cancellation, actor lifetimes, reporting recovery, installation, privacy and approval boundaries. The package check exercises built entrypoints, loads the installed bridge and lists the peer and scheduling tools without invoking them. The soak exercises repeated work, database backup and configuration restoration.
 - Live checks require explicit permission. `node dist/diagnostics/probe-wakeup.js` makes **real model requests** and queues a message. For an authorized delivery test, verify the job result and actual arrival in the target chat. See [desktop compatibility](architecture.md#desktop-api-compatibility) for the limits of past checks.
 
 ### Coverage
@@ -32,15 +32,16 @@ The inventory includes executable `src/**/*.ts` and the adapter installer, priva
 
 Report kills, timeouts and survivors separately. Stryker counts timeouts as detected. Save failures privately, inspect survivors, add behavioral tests for meaningful gaps and rerun affected mutants before the final full campaign.
 
-The 1.0.1 suite passed 242 behavioral tests. The last recorded mutation results below include a focused runtime run. A fresh full TypeScript campaign remains outstanding.
+The 1.0.1 suite passed 242 behavioral tests. The recorded mutation results below include focused runtime and npm adapter installer runs. A fresh full TypeScript campaign remains outstanding.
 
 | Scope | Killed | Timed out | Survived |
 | --- | ---: | ---: | ---: |
 | Desktop API changes only | 38 | 0 | 0 |
-| Adapter installer and privacy | 267 | 0 | 7 |
+| Earlier installer and privacy | 267 | 0 | 7 |
+| npm adapter installer | 22 | 0 | 1 |
 | Coverage runner and gate | 156 | 0 | 8 |
 
-Two thread-ID mutations failed individual replays after a fixture change. Remaining areas to review include regex matching, macOS tar input, diagnostics and path normalization.
+The surviving installer mutation returns undefined instead of null when a link cannot be read. Both values cause setup to refuse the path. Two thread-ID mutations failed individual replays after a fixture change. Remaining areas to review include regex matching, macOS tar input, diagnostics and path normalization.
 
 ## Dependencies
 
@@ -48,7 +49,8 @@ Two thread-ID mutations failed individual replays after a fixture change. Remain
 
 Setup downloads the remaining dependencies separately. If distributing a built installation, review all included packages and preserve their required licenses and notices.
 
-- [acp-connector](https://github.com/galiprandi/acp-connector) supplies the adapter, A2A and reminder tools under MIT. The [installer](../scripts/install-adapter.mjs) pins the unmodified revision and uses the [stored lock](../dependencies/acp-connector/package-lock.json).
+- [acp-connector](https://github.com/galiprandi/acp-connector) 0.12.1 supplies the bridge, A2A and reminder tools under MIT. The root npm lockfile pins its prebuilt package. The [installer](../scripts/install-adapter.mjs) creates a relative link at the existing adapter path so staged updates and rollbacks work. Version 0.34.0 migrates session and schedule storage and replaces the reminder tools. Test migration and rollback before upgrading.
+- The scoped `node-telegram-bot-api` override removes the deprecated request stack. DSH Teams uses local HTTP. The package check verifies the bridge loads with the override. Telegram delivery is untested.
 - Node supplies SQLite. The [lockfile](../package-lock.json) pins the MCP SDK (MIT), ACP SDK (Apache-2.0), `fs-ext` (MIT) and build tools. Harness and Codex are external prerequisites.
 - [Posipaki](https://github.com/muromec/posipaki) supplies the actor runtime. The lockfile pins the bundled archive by integrity hash.
 

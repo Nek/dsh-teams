@@ -37,20 +37,20 @@
   },
   "scripts/install-adapter.mjs": {
     "lines": {
-      "covered": 38,
-      "total": 41
+      "covered": 20,
+      "total": 20
     },
     "statements": {
-      "covered": 38,
-      "total": 41
+      "covered": 20,
+      "total": 20
     },
     "functions": {
       "covered": 1,
       "total": 1
     },
     "branches": {
-      "covered": 20,
-      "total": 21
+      "covered": 10,
+      "total": 10
     }
   },
   "src/cleanup/approval.ts": {
@@ -577,20 +577,20 @@
   },
   "total": {
     "lines": {
-      "covered": 3325,
-      "total": 3329
+      "covered": 3307,
+      "total": 3308
     },
     "statements": {
-      "covered": 3325,
-      "total": 3329
+      "covered": 3307,
+      "total": 3308
     },
     "functions": {
       "covered": 202,
       "total": 206
     },
     "branches": {
-      "covered": 1367,
-      "total": 1378
+      "covered": 1358,
+      "total": 1368
     }
   }
 }

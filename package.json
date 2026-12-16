@@ -32,10 +32,16 @@
   "dependencies": {
     "@agentclientprotocol/sdk": "1.9.0",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "acp-connector": "0.12.1",
     "fs-ext": "2.1.1",
     "posipaki": "file:dependencies/posipaki-retention/posipaki-0.47.0-retention.1.tgz"
   },
   "engines": {
     "node": ">=26.8.2"
+  },
+  "overrides": {
+    "acp-connector": {
+      "node-telegram-bot-api": "1.2.0"
+    }
   }
 }
