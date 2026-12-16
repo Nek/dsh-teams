@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (1.1.0)
+## [1.1.0] - 2026-12-16
 
 ### Added
 
@@ -25,4 +25,5 @@ Restart the DSH Teams MCP server in Codex and check that `get_version` reports `
 
 Published under [MIT](LICENSE) with a separate [Posipaki notice](https://github.com/Nek/dsh-teams/blob/v1.0.2/dependencies/posipaki-retention/LICENSE). For installations with a different Git history, see [migration precautions](docs/install.md#updating).
 
+[1.1.0]: https://github.com/Nek/dsh-teams/releases/tag/v1.1.0
 [1.0.2]: https://github.com/Nek/dsh-teams/tree/v1.0.2

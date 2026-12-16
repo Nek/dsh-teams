@@ -17,7 +17,7 @@ npm run check:privacy
 ```
 
 - `npm test` builds, type-checks, runs the behavioral suite and enforces coverage. Use `npm run test:ts` for a faster pass without coverage.
-- The tests use temporary directories, real SQLite and file locks, MCP and ACP clients, and simulated Harness and queue endpoints. They cover identity, routing, cancellation, actor lifetimes, reporting recovery, installation, privacy and approval boundaries. The package check exercises built entrypoints, loads the installed bridge and lists the peer and scheduling tools without invoking them. The soak exercises repeated work, database backup and configuration restoration.
+- The tests use temporary directories, real SQLite and file locks, MCP and ACP clients, and simulated Harness and queue endpoints. They cover identity, routing, cancellation, actor lifetimes, reporting recovery, installation, privacy and approval boundaries. The package check exercises built entrypoints and runs two real connectors against a simulated host to test delegation and scheduling without contacting a model. The soak exercises repeated work, database backup and configuration restoration.
 - Live checks require explicit permission. `node dist/diagnostics/probe-wakeup.js` makes **real model requests** and queues a message. For an authorized delivery test, verify the job result and actual arrival in the target chat. See [desktop compatibility](architecture.md#desktop-api-compatibility) for the limits of past checks.
 
 ### Coverage
@@ -32,16 +32,7 @@ The inventory includes executable `src/**/*.ts` and the adapter installer, priva
 
 Report kills, timeouts and survivors separately. Stryker counts timeouts as detected. Save failures privately, inspect survivors, add behavioral tests for meaningful gaps and rerun affected mutants before the final full campaign.
 
-The 1.0.1 suite passed 242 behavioral tests. The recorded mutation results below include focused runtime and npm adapter installer runs. A fresh full TypeScript campaign remains outstanding.
-
-| Scope | Killed | Timed out | Survived |
-| --- | ---: | ---: | ---: |
-| Desktop API changes only | 38 | 0 | 0 |
-| Earlier installer and privacy | 267 | 0 | 7 |
-| npm adapter installer | 22 | 0 | 1 |
-| Coverage runner and gate | 156 | 0 | 8 |
-
-The surviving installer mutation returns undefined instead of null when a link cannot be read. Both values cause setup to refuse the path. Two thread-ID mutations failed individual replays after a fixture change. Remaining areas to review include regex matching, macOS tar input, diagnostics and path normalization.
+For 1.1.0, the focused adapter migration run killed 217 of 220 mutants with no timeouts. The three survivors concerned invalid network data, matching peer credentials and the order of independent rollback operations. The full TypeScript campaign remains outstanding.
 
 ## Dependencies
 

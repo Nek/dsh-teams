@@ -16,7 +16,7 @@ This is the user's chosen design model for the TypeScript rewrite. Start by iden
 
 ## Scope and invariants
 
-“Our code” means only code developed in this repository. Independently installable tools/libraries are third-party dependencies, including Posipaki, acp-connector, a2a-network, agent-reminders and the official protocol SDKs. Reuse them; do not rewrite their implementations.
+“Our code” means only code developed in this repository. Independently installable tools/libraries are third-party dependencies, including Posipaki, acp-connector, a2a-network, acp-tools and the official protocol SDKs. Reuse them; do not rewrite their implementations.
 
 Preserve SQLite and its existing durable identities/state semantics; MCP, ACP, authenticated host HTTP and normal Codex queue interfaces; scheduling and peer communication. Preserve the deployed worker's global serial job admission and independent serial report delivery unless the user explicitly changes that requirement.
 
