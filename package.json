@@ -1,6 +1,6 @@
 {
   "name": "dsh-teams",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -25,20 +25,32 @@
   "devDependencies": {
     "@stryker-mutator/core": "10.1.1",
     "@types/fs-ext": "2.0.3",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
   },
   "dependencies": {
-    "@agentclientprotocol/sdk": "1.9.0",
+    "@agentclientprotocol/sdk": "2.15.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "acp-connector": "0.34.0",
     "fs-ext": "2.1.1",
     "patch-package": "8.0.1",
-    "posipaki": "0.47.0"
+    "posipaki": "0.54.1"
   },
   "engines": {
     "node": ">=26.8.2"
+  },
+  "overrides": {
+    "@stryker-mutator/core@10.1.1": {
+      "minimatch": "11.0.13"
+    },
+    "test-exclude@8.0.0": {
+      "glob": "15.0.5",
+      "minimatch": "11.0.13"
+    },
+    "typed-rest-client@2.3.1": {
+      "qs": "6.17.2"
+    }
   }
 }

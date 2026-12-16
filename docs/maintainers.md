@@ -43,9 +43,13 @@ For 1.1.0, the focused adapter migration run killed 217 of 220 mutants with no t
 - Node supplies SQLite. The [lockfile](../package-lock.json) pins the MCP SDK (MIT), ACP SDK (Apache-2.0), `fs-ext` (MIT) and build tools. Harness and Codex are external prerequisites.
 - [Posipaki](https://github.com/muromec/posipaki) supplies the actor runtime. The root npm lockfile pins its published package.
 
+The bridge uses the stable ACP v1 API from SDK 2.x. ACP Connector still requires SDK 1.x, so npm installs that copy under the connector. Test both sides with `npm run test:package` before changing either dependency.
+
+The version-specific npm overrides keep `glob`, `minimatch` and `qs` on patched versions in the coverage and mutation tools. Recheck them when updating Stryker, `test-exclude` or `typed-rest-client`. Remove overrides once a clean install passes `npm audit`, `npm test` and `npm run test:mutation:coverage` without them.
+
 ### Posipaki retention patch
 
-Until [upstream issue #1](https://github.com/muromec/posipaki/issues/1) is fixed, npm runs [patch-package](https://github.com/ds300/patch-package) automatically after installation. Keep install scripts enabled. The [patch](../patches/posipaki+0.47.0.patch) lets unused actor state be collected and releases child subscriptions after exit notifications finish.
+Until [upstream issue #1](https://github.com/muromec/posipaki/issues/1) is fixed, npm runs [patch-package](https://github.com/ds300/patch-package) automatically after installation. Keep install scripts enabled. The [patch](../patches/posipaki+0.54.1.patch) lets unused actor state be collected and releases child subscriptions after exit notifications finish.
 
 Installation and updates run the retention checks in `npm run test:package`. For changes to the patch, run `npm run test:retention` too. It verifies that three deliberate regressions fail by assertion in disposable copies.
 

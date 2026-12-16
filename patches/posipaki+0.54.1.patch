@@ -1,8 +1,8 @@
-diff --git a/node_modules/posipaki/dist/define-actor-DR1P1PA5.js b/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
-index 260e1dc..5ab2f10 100644
---- a/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
-+++ b/node_modules/posipaki/dist/define-actor-DR1P1PA5.js
-@@ -33,7 +33,7 @@ async function assembleActor(config, plugins, addPlugins) {
+diff --git a/node_modules/posipaki/dist/define-actor-BGcEPJLv.js b/node_modules/posipaki/dist/define-actor-BGcEPJLv.js
+index 5de1396..0024f08 100644
+--- a/node_modules/posipaki/dist/define-actor-BGcEPJLv.js
++++ b/node_modules/posipaki/dist/define-actor-BGcEPJLv.js
+@@ -35,7 +35,7 @@ async function assembleActor(config, plugins, addPlugins) {
  	return cur;
  }
  function defineActor(config) {
@@ -11,7 +11,7 @@ index 260e1dc..5ab2f10 100644
  	function makeRuntime(assembly) {
  		return async function* (ctx, args) {
  			let done = false;
-@@ -91,7 +91,7 @@ function defineActor(config) {
+@@ -94,7 +94,7 @@ function defineActor(config) {
  					return child;
  				}
  			};
@@ -20,7 +20,7 @@ index 260e1dc..5ab2f10 100644
  			/**
  			* Lifecycle hooks are the actor's own control flow: if one throws, the
  			* state machine is half-applied, so the error is fatal — `onError` still
-@@ -161,7 +161,7 @@ function defineActor(config) {
+@@ -164,7 +164,7 @@ function defineActor(config) {
  		};
  	}
  	function attachReflection(proc, reflectionMethods) {
@@ -29,11 +29,11 @@ index 260e1dc..5ab2f10 100644
  		if (actorCtx) proc.$reflection = actorCtx.reflection;
  		if (!reflectionMethods) return;
  		const refl = proc.$reflection;
-diff --git a/node_modules/posipaki/dist/process.async-B1FqZyD1.js b/node_modules/posipaki/dist/process.async-B1FqZyD1.js
-index 9079f5d..3fd6f94 100644
---- a/node_modules/posipaki/dist/process.async-B1FqZyD1.js
-+++ b/node_modules/posipaki/dist/process.async-B1FqZyD1.js
-@@ -431,6 +431,9 @@ var AsyncProcess = class AsyncProcess {
+diff --git a/node_modules/posipaki/dist/process.async-DWkcz98y.js b/node_modules/posipaki/dist/process.async-DWkcz98y.js
+index a4f059e..95838d7 100644
+--- a/node_modules/posipaki/dist/process.async-DWkcz98y.js
++++ b/node_modules/posipaki/dist/process.async-DWkcz98y.js
+@@ -498,6 +498,9 @@ var AsyncProcess = class AsyncProcess {
  	/** Handles a child's emitted message: EXIT cleanup + forward to the queue. */
  	pvtChildMessage(msg, sender) {
  		if (msg.type === "EXIT") {
