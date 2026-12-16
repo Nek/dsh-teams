@@ -175,8 +175,8 @@
       "total": 3
     },
     "branches": {
-      "covered": 32,
-      "total": 33
+      "covered": 33,
+      "total": 34
     }
   },
   "src/host/base.ts": {
@@ -467,6 +467,24 @@
       "total": 5
     }
   },
+  "src/team/adapter.ts": {
+    "lines": {
+      "covered": 125,
+      "total": 125
+    },
+    "statements": {
+      "covered": 125,
+      "total": 125
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "branches": {
+      "covered": 92,
+      "total": 92
+    }
+  },
   "src/team/prompt.ts": {
     "lines": {
       "covered": 72,
@@ -577,20 +595,20 @@
   },
   "total": {
     "lines": {
-      "covered": 3307,
-      "total": 3308
+      "covered": 3425,
+      "total": 3426
     },
     "statements": {
-      "covered": 3307,
-      "total": 3308
+      "covered": 3425,
+      "total": 3426
     },
     "functions": {
-      "covered": 202,
-      "total": 206
+      "covered": 207,
+      "total": 211
     },
     "branches": {
-      "covered": 1360,
-      "total": 1369
+      "covered": 1455,
+      "total": 1464
     }
   }
 }

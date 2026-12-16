@@ -14,7 +14,7 @@ async function ensureLink(source, target) {
 // npm runs this from the package root. The updater moves both the link and
 // node_modules from staging to the live checkout, so the link must be relative.
 const source = '../node_modules/acp-connector';
-for (const file of ['index.js', 'a2a-mcp.js', 'reminders-mcp.js'])
+for (const file of ['index.js', 'a2a-mcp.js', 'acp-tools.js'])
   await access(join('.runtime', source, 'dist', file));
 await mkdir('.runtime', {recursive: true, mode: 0o700});
 await ensureLink(source, '.runtime/acp-connector');

@@ -15,7 +15,7 @@
     "setup": "npm ci --no-audit --no-fund && npm run build && npm run setup:adapter",
     "setup:adapter": "node scripts/install-adapter.mjs",
     "check:privacy": "node scripts/check-privacy.mjs --history",
-    "test:package": "node --expose-gc --experimental-test-module-mocks --test scripts/package-smoke.mjs tests/posipaki/retention.test.mjs",
+    "test:package": "node --expose-gc --experimental-test-module-mocks --test scripts/package-smoke.mjs tests/posipaki/retention.test.mjs tests/connector.test.mjs",
     "test:coverage": "node scripts/coverage.mjs",
     "test:retention": "node --expose-gc --test tests/posipaki/retention.test.mjs && node tests/posipaki/mutation-check.mjs",
     "test:mutation:coverage": "stryker run stryker.coverage.config.json",
@@ -33,17 +33,12 @@
   "dependencies": {
     "@agentclientprotocol/sdk": "1.9.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "acp-connector": "0.12.1",
+    "acp-connector": "0.34.0",
     "fs-ext": "2.1.1",
     "patch-package": "8.0.1",
     "posipaki": "0.47.0"
   },
   "engines": {
     "node": ">=26.8.2"
-  },
-  "overrides": {
-    "acp-connector": {
-      "node-telegram-bot-api": "1.2.0"
-    }
   }
 }

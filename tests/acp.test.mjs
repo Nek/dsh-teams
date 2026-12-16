@@ -32,8 +32,8 @@ for(const withInbox of [true,false])test('official ACP wire protocol forwards pe
  assert.deepEqual(initialized.result.agentCapabilities.promptCapabilities,{image:true,audio:false,embeddedContext:false});assert.deepEqual(initialized.result.agentCapabilities.mcpCapabilities,{http:false});
  const wrong=await rpc('session/resume',{sessionId:'another',cwd:dir,mcpServers:[]});assert.match(JSON.stringify(wrong.error),/Session identity mismatch/);assert.equal(calls.length,0);
  const peer={name:'a2a-network',command:'/node',args:[],env:[]};
- assert.deepEqual((await rpc('session/resume',{sessionId:'ivo',cwd:dir,mcpServers:[peer,{name:'agent-reminders',command:'/node',args:[],env:[]},{name:'unapproved',command:'/node',args:[],env:[]}]})).result,{configOptions:[]});
- assert.deepEqual(calls[0],['/attach',{sessionId:'ivo',cwd:dir,mcpServers:[peer,{name:'agent-reminders',command:'/node',args:[],env:[]},...withInbox?[{name:'codex-inbox',command:'/node',args:[],env:[]}]:[]],clientId:'stable-client'}]);
+ assert.deepEqual((await rpc('session/resume',{sessionId:'ivo',cwd:dir,mcpServers:[peer,{name:'acp-tools',command:'/node',args:[],env:[]},{name:'unapproved',command:'/node',args:[],env:[]}]})).result,{configOptions:[]});
+ assert.deepEqual(calls[0],['/attach',{sessionId:'ivo',cwd:dir,mcpServers:[peer,{name:'acp-tools',command:'/node',args:[],env:[]},...withInbox?[{name:'codex-inbox',command:'/node',args:[],env:[]}]:[]],clientId:'stable-client'}]);
  assert.deepEqual(calls[1],['/models',{sessionId:'ivo',clientId:'stable-client'}]);
  const result=await rpc('session/prompt',{sessionId:'ivo',prompt:[{type:'text',text:'hello'}]});assert.deepEqual(result.result,{stopReason:'end_turn'});
  assert.equal(calls[2][1].sessionId,'ivo');assert.equal(calls[2][1].clientId,'stable-client');assert.match(calls[2][1].requestId,/^[0-9a-f-]{36}$/);

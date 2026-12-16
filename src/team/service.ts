@@ -9,7 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { ROOT, DSH, ADAPTER, DATABASE, projectPath } from '../runtime/paths.ts';
 import { readJson, writeJson, errorText } from '../runtime/files.ts';
 import { locked } from '../runtime/lock.ts';
-import { call, post, type HostIdentity } from '../host/client.ts';
+import { adapterSession, prepareAdapters } from './adapter.ts';
+import { call, type HostIdentity } from '../host/client.ts';
 import { configure, detach, ensure, exists } from '../host/install.ts';
 import { projectLock } from '../cleanup/project-lock.ts';
 import { Store, uuid, assertProjectOpen } from '../reporting/store.ts';
@@ -74,10 +75,6 @@ export async function startPersona(persona: Persona) {
       const h = await health(persona);
       if (h?.session) {
         if (persona.sessionId && h.session !== persona.sessionId) throw Error('Session identity changed unexpectedly');
-        const config = await readJson<Record<string, unknown>>(join(persona.directory, 'acp-connector.jsonc'));
-        config.sessionId = h.session;
-        await writeJson(join(persona.directory, 'acp-connector.jsonc'), config);
-        persona.sessionId = h.session;
         return h.session;
       }
       if (child.exitCode !== null || child.signalCode !== null) throw Error(`Adapter exited; inspect ${join(persona.directory, 'bridge.log')}`);
@@ -193,6 +190,7 @@ async function addPersonaUnlocked(project: string, id: string, title: string, ro
     logLevel: 'info',
     sessionId
   });
+  await prepareAdapters(ROOT, [persona]);
   await configure(ROOT, persona);
   await startPersona(persona);
   manifest.personas[id] = persona;
@@ -246,16 +244,13 @@ async function lifecycleUnlocked(project: string, action: string) {
     };
   }
   if (running.some(Boolean)) throw Error('Partially running team; stop it explicitly before starting so pending work is not silently interrupted');
+  for (const p of people) {
+    const identity = await readJson<HostIdentity>(join(p.directory, 'host-client.json'));
+    if (!identity.clientId || identity.sessionId !== p.sessionId) throw Error('Saved client identity mismatch');
+  }
+  await prepareAdapters(ROOT, people);
   for (const p of people) await configure(ROOT, p);
   for (const p of people) await startPersona(p);
-  await writeJson(file, manifest);
-  for (const p of people) {
-    await stopPersona(p);
-    await startPersona(p);
-  }
-  for (const p of people) for (const other of people) if (p !== other) await post(`http://127.0.0.1:${p.httpPort}/prompt`, {
-    text: '/a2a approve ' + other.peerId
-  }, 10000);
   return Object.fromEntries(Object.entries(manifest.personas).map(([k, p]) => [k, {
     sessionId: p.sessionId,
     peerId: p.peerId
@@ -284,10 +279,8 @@ async function setupTeamUnlocked(project: string, coordinatorThread: string) {
     const running: boolean[] = [];
     for (const [name, p] of Object.entries(people)) {
       const identity = await readJson<HostIdentity>(join(p.directory, 'host-client.json')),
-        config = await readJson<{
-          sessionId: string;
-        }>(join(p.directory, 'acp-connector.jsonc'));
-      if (identity.sessionId !== sessions[name] || config.sessionId !== sessions[name] || !identity.clientId) throw Error(`Saved identity mismatch for ${name}; inspect before setup`);
+        session = await adapterSession(p.directory);
+      if (identity.sessionId !== sessions[name] || session !== sessions[name] || !identity.clientId) throw Error(`Saved identity mismatch for ${name}; inspect before setup`);
       const current = await health(p);
       if (current && current.session !== sessions[name]) throw Error(`Running session mismatch for ${name}; inspect before setup`);
       running.push(current !== null);

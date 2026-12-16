@@ -48,6 +48,7 @@ export async function promote(paths, saved, verify) {
 async function install(next, revision, before) {
   const {acquire} = await import('../dist/runtime/lock.js');
   const {projectLock} = await import('../dist/cleanup/project-lock.js');
+  const {adapterSession} = await import(join(next,'dist/team/adapter.js'));
   const {load, health} = await import('../dist/team/prompt.js');
   const {call} = await import('../dist/host/client.js');
   const {DSH, DATABASE, ROOT} = await import('../dist/runtime/paths.js');
@@ -86,7 +87,7 @@ async function install(next, revision, before) {
       for (const row of original.filter(r=>r.project===project)) {
         const p = manifest.personas[row.persona];
         if (!p || p.sessionId!==row.session || json(join(p.directory,'host-client.json')).sessionId!==row.session ||
-            json(join(p.directory,'acp-connector.jsonc')).sessionId!==row.session)
+            await adapterSession(p.directory)!==row.session)
           throw Error('Saved team identity mismatch');
         if (existsSync(join(p.directory,'pid')) || await health(p)) throw Error('Stop team adapters before updating');
       }

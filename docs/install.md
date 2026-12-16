@@ -32,6 +32,12 @@ The updater checks the newest stable tag, package version and fast-forward histo
 - **Failed or interrupted update.** Failed verification reverses file swaps. If interrupted or the profile changed concurrently, inspect `.runtime/rollback-*` before restarting. It holds the prior commit ID, build, skill and available database and bridge backups. Never restore an old database over newer work or replay uncertain jobs automatically.
 - **ZIP or unrelated history.** A ZIP has no Git remote. Version checks still work. Preserve the installation, configuration and private state until you can migrate the saved paths safely. Never force a pull across unrelated histories.
 
+### ACP Connector 0.34 migration
+
+Restart the DSH Teams MCP server after updating, before starting a team. On the first start, DSH Teams stages the saved session, schedules and peers while adapters are stopped. It checks identities and pairing keys before launch. The connector stores active state in each persona’s `.acp-connector/state.json`. This file contains private credentials.
+
+If a migration fails, leave the team stopped. Each changed persona has a private `.runtime/adapter-*` snapshot with its directory, original config (`original.jsonc`) and previous state (`original.json`, if present). A failed file swap restores earlier files automatically. For a manual rollback, first save the current team directory privately. Restore the matching build and dependencies together, then restore each original config and previous state. If there was no previous state, move the new state aside. Preserve the original legacy files and reconcile any jobs or peer changes made since the backup before restarting. Never replay a job to test recovery.
+
 ## Existing installations
 
 Repeating setup keeps a matching registration and build. To recover a missing build, back up configuration and the skill, stop adapters and drain work, then run `npm run setup` and `npm run test:package` in the original checkout. Reconnect Codex afterward.

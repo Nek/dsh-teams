@@ -47,8 +47,8 @@ The surviving installer mutation returns undefined instead of null when a link c
 
 [MIT](../LICENSE) covers DSH Teams. Third-party components retain their own terms. Keep the [Posipaki MIT notice](../patches/posipaki.LICENSE) with the patch. Preserve all required notices when distributing a built installation.
 
-- [acp-connector](https://github.com/galiprandi/acp-connector) 0.12.1 supplies the bridge, A2A and reminder tools under MIT. The root npm lockfile pins its prebuilt package. The [installer](../scripts/install-adapter.mjs) creates a relative link at the existing adapter path so staged updates and rollbacks work. Version 0.34.0 migrates session and schedule storage and replaces the reminder tools. Test migration and rollback before upgrading.
-- The scoped `node-telegram-bot-api` override removes the deprecated request stack. DSH Teams uses local HTTP. The package check verifies the bridge loads with the override. Telegram delivery is untested.
+- [acp-connector 0.34.0](https://github.com/galiprandi/acp-connector/releases/tag/v0.34.0) supplies the bridge, signed peer messaging and job tools under MIT. The root lockfile pins its npm package. The [installer](../scripts/install-adapter.mjs) links it at the existing adapter path. Keep the version exact because [migration](../src/team/adapter.ts) uses its state and network modules.
+- [Connector tests](../tests/connector.test.mjs) start two real bridges with a simulated desktop host. They verify resume, tool discovery, signed delegation, job edits, restart and refusal to replace a failed session. [State tests](../tests/adapter-state.test.mjs) cover migration and rollback. Neither test sends a model request.
 - Node supplies SQLite. The [lockfile](../package-lock.json) pins the MCP SDK (MIT), ACP SDK (Apache-2.0), `fs-ext` (MIT) and build tools. Harness and Codex are external prerequisites.
 - [Posipaki](https://github.com/muromec/posipaki) supplies the actor runtime. The root npm lockfile pins its published package.
 

@@ -10,7 +10,7 @@ let serial=0;
 async function fixture(t){
  const root=await fs.mkdtemp(join(tmpdir(),'dsh-service-unit-')),project=join(root,'project'),adapter=join(root,'adapter.js');t.after(()=>fs.rm(root,{recursive:true,force:true}));
  await fs.mkdir(join(project,'.dsh-team'),{recursive:true});await fs.mkdir(join(root,'.runtime'));await fs.writeFile(adapter,'fixture');
- const people={};for(const [name,sessionId,httpPort,a2aPort] of [['mira','original',18801,18802],['mira-clone','clone',18803,18804]]){const directory=join(project,'.dsh-team',name);await fs.mkdir(directory);people[name]={directory,sessionId,httpPort,a2aPort,peerId:'team-'+name,title:name,role:'role'};await fs.writeFile(join(directory,'host-client.json'),JSON.stringify({clientId:name,sessionId}));await fs.writeFile(join(directory,'acp-connector.jsonc'),JSON.stringify({sessionId}));}
+ const people={};for(const [name,sessionId,httpPort,a2aPort] of [['mira','original',18801,18802],['mira-clone','clone',18803,18804]]){const directory=join(project,'.dsh-team',name);await fs.mkdir(directory);people[name]={directory,sessionId,httpPort,a2aPort,peerId:'team-'+name,title:name,role:'role'};await fs.writeFile(join(directory,'host-client.json'),JSON.stringify({clientId:name,sessionId}));await fs.writeFile(join(directory,'acp-connector.jsonc'),JSON.stringify({sessionId,a2a:{id:'team-'+name,port:a2aPort},http:{port:httpPort}}));}
  const manifest={id:'team-preserved',title:'Team',personas:people},file=join(project,'.dsh-team/team.json');await fs.writeFile(file,JSON.stringify(manifest));
  const c={calls:[],running:new Map(),nextPid:700000,health:null,command:null,execError:null,spawnError:null,exitCode:null,signalCode:null,detachError:null,busy:new Set(),netError:null,ticks:0,post:null,askError:null,closes:0};
  const record=(name,...args)=>c.calls.push([name,...args]);
@@ -73,9 +73,9 @@ test('port exhaustion and unexpected socket errors fail before creating a DSH se
 });
 test('lifecycle returns exact identities, approves only other peers and refuses partial startup before effects',async t=>{
  const f=await fixture(t);await assert.rejects(f.team.lifecycle(f.project,'invalid'),/Unknown lifecycle action/);const sync=await f.team.lifecycle(f.project,'sync');assert.deepEqual(sync,{sessionIds:['original','clone']});assert(!f.c.calls.some(c=>c[0]==='spawn'));
- const started=await f.team.lifecycle(f.project,'start');assert.deepEqual(started,{mira:{sessionId:'original',peerId:'team-mira'},'mira-clone':{sessionId:'clone',peerId:'team-mira-clone'}});assert.equal(f.c.calls.filter(c=>c[0]==='spawn').length,4);
- const posts=f.c.calls.filter(c=>c[0]==='post');assert.deepEqual(posts.map(c=>[c[1],c[2]]),[[`http://127.0.0.1:18801/prompt`,{text:'/a2a approve team-mira-clone'}],[`http://127.0.0.1:18803/prompt`,{text:'/a2a approve team-mira'}]]);
- assert.deepEqual(await f.team.lifecycle(f.project,'start'),{status:'already running',sessionIds:['original','clone']});assert.equal(f.c.calls.filter(c=>c[0]==='spawn').length,4);
+ const started=await f.team.lifecycle(f.project,'start');assert.deepEqual(started,{mira:{sessionId:'original',peerId:'team-mira'},'mira-clone':{sessionId:'clone',peerId:'team-mira-clone'}});assert.equal(f.c.calls.filter(c=>c[0]==='spawn').length,2);
+ assert(!f.c.calls.some(c=>c[0]==='post'));
+ assert.deepEqual(await f.team.lifecycle(f.project,'start'),{status:'already running',sessionIds:['original','clone']});assert.equal(f.c.calls.filter(c=>c[0]==='spawn').length,2);
  await f.team.stopPersona(f.people['mira-clone']);const before=f.c.calls.length;await assert.rejects(f.team.lifecycle(f.project,'start'),/Partially running team/);assert(!f.c.calls.slice(before).some(c=>['spawn','kill','configure'].includes(c[0])));
 });
 test('setup validates executables, saved identities and partial runtime before effects; catches identity drift after startup',async t=>{
@@ -84,7 +84,7 @@ test('setup validates executables, saved identities and partial runtime before e
  await fs.unlink(f.adapter);await fs.mkdir(f.adapter);await assert.rejects(setup(),/Adapter build missing/);await fs.rmdir(f.adapter);await fs.writeFile(f.adapter,'fixture');
  f.c.execError=Error('missing');await assert.rejects(setup(),/Required executable missing: node/);f.c.execError=null;
  f.c.health=async p=>p===undefined?null:p.sessionId==='original'?{session:'original'}:null;let before=f.c.calls.length;await assert.rejects(setup(),/Partially running team; inspect before setup/);assert(!f.c.calls.slice(before).some(c=>['ensure','spawn','worker'].includes(c[0])));f.c.health=null;
- f.c.post=async()=>{const value=(await f.load(f.project)).manifest;value.personas.mira.sessionId='changed';await fs.writeFile(f.file,JSON.stringify(value));};await assert.rejects(setup(),/Session identities changed during setup; inspect before retrying/);assert(!f.c.calls.some(c=>c[0]==='worker'));await assert.rejects(fs.stat(join(f.root,'reporting.sqlite3')),/ENOENT/);
+ f.c.health=async p=>{if(!f.c.running.size)return null;const value=(await f.load(f.project)).manifest;value.personas.mira.sessionId='changed';await fs.writeFile(f.file,JSON.stringify(value));return {session:p.sessionId};};await assert.rejects(setup(),/Session identities changed during setup; inspect before retrying/);assert(!f.c.calls.some(c=>c[0]==='worker'));await assert.rejects(fs.stat(join(f.root,'reporting.sqlite3')),/ENOENT/);
 });
 
 test('identity drift after spawning refuses to rewrite either saved or in-memory session identity',async t=>{
@@ -115,7 +115,20 @@ test('project creation initializes a new nested directory and cannot replace an 
 });
 
 test('a new persona appearing during setup prevents partial reporting configuration',async t=>{
- const f=await fixture(t);f.c.post=async()=>{const value=(await f.load(f.project)).manifest;value.personas.extra={...value.personas.mira,sessionId:'additional-session'};await fs.writeFile(f.file,JSON.stringify(value));};
+ const f=await fixture(t);f.c.health=async p=>{if(!f.c.running.size)return null;const value=(await f.load(f.project)).manifest;value.personas.extra={...value.personas.mira,sessionId:'additional-session'};await fs.writeFile(f.file,JSON.stringify(value));return {session:p.sessionId};};
  await assert.rejects(f.team.setupTeam(f.project,'00000000-0000-0000-0000-000000000001'),/Session identities changed during setup/);
  assert(!f.c.calls.some(c=>c[0]==='worker'));await assert.rejects(fs.stat(join(f.root,'reporting.sqlite3')),/ENOENT/);const current=(await f.load(f.project)).manifest;assert.equal(current.personas.mira.sessionId,'original');assert.equal(current.personas['mira-clone'].sessionId,'clone');
+});
+
+test('lifecycle and setup reject client and running session drift before migration',async t=>{
+ const f=await fixture(t),p=f.people.mira,file=join(p.directory,'host-client.json'),original=await fs.readFile(file);
+ for(const identity of [{sessionId:p.sessionId,clientId:''},{sessionId:'other',clientId:'client'}]){
+  await fs.writeFile(file,JSON.stringify(identity));
+  await assert.rejects(f.team.lifecycle(f.project,'start'),/Saved client identity mismatch/);
+ }
+ await fs.writeFile(file,original);
+ f.c.health=async()=>({session:'other'});
+ await assert.rejects(f.team.setupTeam(f.project,'00000000-0000-0000-0000-000000000001'),/Running session mismatch/);
+ await assert.rejects(fs.stat(join(p.directory,'.acp-connector/state.json')),/ENOENT/);
+ assert(!f.c.calls.some(c=>['configure','spawn','worker'].includes(c[0])));
 });

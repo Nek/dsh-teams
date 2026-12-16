@@ -36,7 +36,6 @@ export async function configure(root: string, persona: Persona) {
   const configFile = join(directory, 'acp-connector.jsonc'),
     config = await readJson<Record<string, unknown>>(configFile);
   config.agentCmd = [process.execPath, join(root, 'dist/host/acp.js'), join(root, '.runtime/desktop-host.json'), identityFile].map(quote).join(' ');
-  config.sessionId = persona.sessionId;
   await writeJson(configFile, config);
 }
 export async function detach(root: string, persona: Persona) {

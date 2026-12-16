@@ -63,7 +63,7 @@ const connection = agent({
 }) => {
   check(params.sessionId);
   // Reuse the adapter's existing peer and reminder implementations.
-  const mcpServers = (params.mcpServers ?? []).filter(s => ['a2a-network', 'agent-reminders'].includes(s.name));
+  const mcpServers = (params.mcpServers ?? []).filter(s => ['a2a-network', 'acp-tools'].includes(s.name));
   if (identity.reportServer) mcpServers.push(identity.reportServer);
   await call('/attach', {
     ...params,

@@ -52,7 +52,7 @@ test('installed adapter loads and advertises the peer and scheduling tools offli
   assert.equal(typeof (await import(join(dist, 'bridge.js'))).run, 'function');
   for (const [file, variable, expected] of [
     ['a2a-mcp.js', 'A2A_BASE_URL', ['list_remote_agents', 'send_message']],
-    ['reminders-mcp.js', 'REMINDERS_API_URL', ['reminder_create', 'reminder_list', 'reminder_update', 'reminder_cancel', 'cron_create', 'cron_list', 'cron_update', 'cron_delete']]
+    ['acp-tools.js', 'BRIDGE_API_URL', ['jobs', 'list_aliases', 'send_file']]
   ]) {
     const client = new Client({name:'adapter-smoke', version:'1'});
     try {

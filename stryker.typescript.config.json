@@ -13,6 +13,7 @@
     "tests/**/*",
     "fixtures/**/*",
     "dist/host-plugin.mjs",
+    "dist/host/acp.js",
     "package.json",
     "scripts/**/*",
     "dist/cleanup.mjs"

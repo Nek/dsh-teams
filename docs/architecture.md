@@ -21,7 +21,7 @@ flowchart TB
     end
     subgraph THIRD["acp-connector package · third-party"]
         N{{"a2a-network MCP<br/>Third-party"}}
-        R{{"agent-reminders MCP<br/>Third-party"}}
+        R{{"acp-tools MCP<br/>Third-party"}}
         A["Persona adapter<br/>Third-party"]
     end
     subgraph TRANSPORT["DSH integration · our code"]
@@ -84,9 +84,9 @@ flowchart TB
 
 - **Startup.** Codex starts the registered coordinator over stdio. The optional CLI imports the same team functions. A temporary registration extension exchanges JSON files and removes its profile block on completion. The persistent host extension loads from a versioned bundle. Upgrading it requires stopped adapters and reloads only the extension.
 - **Prompts.** The coordinator and worker check adapter health and session identity, then call the host over authenticated loopback HTTP. `ask_persona` returns the result on the current call. Background jobs follow the sequence below.
-- **Attachment.** The adapter launches the shim over ACP stdio. During session resume the shim adds the scoped inbox to the peer and reminder server descriptions and calls `/attach`. Harness mounts the tools through its MCP client. The shim accepts ACP model changes via `session/set_config_option` with `configId` set to `model`, or the older `session/set_model`.
-- **Peers.** `a2a-network` calls the adapter’s `/a2a/peers` and `/a2a/delegate` endpoints. Adapters communicate over loopback HTTP. The receiving peer reaches Harness through its own shim. Codex coordinates work outside the peer network.
-- **Reminders.** `agent-reminders` calls the adapter’s `/reminder/*` and `/cron/*` APIs. Timed delivery depends on active sessions, configured delivery destinations and bot queues. Mounting the tools alone creates no schedule. Timed delivery remains unverified.
+- **Attachment.** The adapter launches the shim over ACP stdio. During session resume the shim adds the scoped inbox to the peer and job server descriptions and calls `/attach`. Harness mounts the tools through its MCP client. The shim accepts ACP model changes via `session/set_config_option` with `configId` set to `model`, or the older `session/set_model`.
+- **Peers.** Before launch the stopped team uses the connector’s network store to pair roster members. Each pair shares a signing key. Existing keys survive restarts. Conflicting keys and withdrawn approvals block setup. The `a2a-network` tools list peers and delegate over loopback. Pairing never sends model prompts.
+- **Scheduling.** The connector’s `acp-tools` server exposes `jobs`, `list_aliases` and `send_file`. DSH Teams configures no messaging platform. Scheduled prompts require a delivery destination. The reporting worker and its SQLite queue operate independently.
 
 ## One background job
 
@@ -166,7 +166,7 @@ Paths below are relative to this repository unless marked as project-local.
 | Worker and launch | `src/worker/main.ts`, `actors.ts`, `launch.ts` | `dist/worker/main.js` with `.runtime/reporting.lock`, `.pid`, `.log` |
 | Shared durable storage | `src/reporting/store.ts` | `.runtime/reporting.sqlite3` holds bindings, jobs, outbox, cleanup fences |
 | Persona configuration | Generated and preserved by team/setup code | Project-local `.dsh-team/team.json` or [existing legacy manifest](install.md#private-data), persona `host-client.json`, `acp-connector.jsonc`, `session.json` |
-| Third-party adapter state | Managed by `acp-connector` | Persona `.acp-connector/network.json`, `reminders.json` and existing cron configuration |
+| Third-party adapter state | Managed by `acp-connector` | Persona `.acp-connector/state.json` stores the session ID, job schedules, aliases, peer keys and task history |
 
 ## Desktop API compatibility
 

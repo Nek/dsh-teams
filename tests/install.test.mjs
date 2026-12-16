@@ -29,6 +29,7 @@ test('authenticated transport reports HTTP, malformed JSON and timeout failures 
  const f=await fixture(t);assert.equal((await call(f.root,'/status',{})).version,1);const runtime=JSON.parse(await readFile(join(f.root,'.runtime/desktop-host.json')));
  await assert.rejects(post(runtime.url+'/status',{},1000,'wrong'),/HTTP 403/);assert.equal(f.calls.length,2);
  await writeFile(join(f.root,'.runtime/desktop-host.json'),'not json');await assert.rejects(call(f.root,'/status',{}),SyntaxError);assert.equal(f.calls.length,2);
+ await assert.rejects(post(runtime.url+'/status',{}),/HTTP 403/);assert.equal(f.calls.length,3);
  f.control.holdResponses=true;await assert.rejects(post(runtime.url+'/status',{},20,runtime.token),/timeout|aborted/i);f.control.holdResponses=false;
 });
 test('attached sessions block bridge replacement before profile writes; detach targets only matching identity',async t=>{

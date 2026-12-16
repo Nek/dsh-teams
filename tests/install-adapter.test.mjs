@@ -14,7 +14,7 @@ async function fixture(t) {
   const target = join(root, '.runtime/acp-connector');
   const dist = join(root, 'node_modules/acp-connector/dist');
   await mkdir(dist, {recursive:true});
-  for (const name of ['index.js', 'a2a-mcp.js', 'reminders-mcp.js'])
+  for (const name of ['index.js', 'a2a-mcp.js', 'acp-tools.js'])
     await writeFile(join(dist, name), name);
   return {root, target, dist};
 }
@@ -32,7 +32,7 @@ test('the adapter link survives staging and can be installed twice', async t => 
   assert.equal(await readFile(join(live,'.runtime/acp-connector/dist/index.js'),'utf8'),'index.js');
 });
 
-for (const name of ['index.js', 'a2a-mcp.js', 'reminders-mcp.js']) {
+for (const name of ['index.js', 'a2a-mcp.js', 'acp-tools.js']) {
   test('missing '+name+' prevents installation', async t => {
     const {root, target, dist} = await fixture(t);
     await rm(join(dist, name));

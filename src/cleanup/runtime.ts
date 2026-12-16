@@ -3,6 +3,7 @@ import { readFile, lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, DATABASE } from '../runtime/paths.ts';
 import { native } from '../team/registration.ts';
+import { adapterSession } from '../team/adapter.ts';
 import { health } from '../team/prompt.ts';
 import { call } from '../host/client.ts';
 import type { Manifest } from '../team/types.d.ts';
@@ -32,8 +33,8 @@ export const cleanup = new ProjectCleanup({
         if (!/^[a-z][a-z0-9-]{0,39}$/.test(name) || resolve(p.directory) !== join(directory, name)) throw Error('Persona directory identity mismatch');
         if (!projectState.sessions.some(s => s.id === p.sessionId)) throw Error('Configured session is not in native project');
         const identity = JSON.parse(await readFile(join(p.directory, 'host-client.json'), 'utf8'));
-        const config = JSON.parse(await readFile(join(p.directory, 'acp-connector.jsonc'), 'utf8'));
-        if (identity.sessionId !== p.sessionId || config.sessionId !== p.sessionId) throw Error('Saved persona identity mismatch');
+        const session = await adapterSession(p.directory);
+        if (identity.sessionId !== p.sessionId || session !== p.sessionId) throw Error('Saved persona identity mismatch');
         const savedPid = await readFile(join(p.directory, 'pid'), 'utf8').catch(e => {
           if (e.code === 'ENOENT') return null;
           throw e;

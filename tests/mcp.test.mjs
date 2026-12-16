@@ -17,8 +17,10 @@ test('MCP setup, native registration, unchanged peer/reminder config, stored ide
  assert.deepEqual((await invoke('setup_team',{project:f.project,coordinator_thread:thread})).sessions,setup.sessions);
  for(const [name,p] of Object.entries(f.people)){
   assert.equal(await readFile(join(p.directory,'pid'),'utf8'),before[name]);const cfg=JSON.parse(await readFile(join(p.directory,'acp-connector.jsonc'))),identity=JSON.parse(await readFile(join(p.directory,'host-client.json')));
-  assert.deepEqual(cfg.reminders,{keep:'untouched'});assert.deepEqual(cfg.a2a,{enabled:true,id:p.peerId});assert.equal(cfg.sessionId,p.sessionId);assert.match(cfg.agentCmd,/dist\/host\/acp.js/);assert.equal(identity.clientId,name+'-stable');assert.equal(identity.reportServer.name,'codex-inbox');assert.equal(identity.reportServer.command,process.execPath);assert.deepEqual(identity.reportServer.args,[join(f.root,'dist/mcp/inbox.js'),f.project,name]);
-  const peerCalls=(await readFile(join(p.directory,'http-calls.jsonl'),'utf8')).trim().split('\n').map(JSON.parse).filter(c=>c.url==='/prompt');assert.equal(peerCalls.length,1);assert.match(JSON.parse(peerCalls[0].body).text,/^\/a2a approve team-fixture-/);
+  assert.deepEqual(cfg.reminders,{keep:'untouched'});assert.deepEqual(cfg.a2a,{enabled:true,id:p.peerId,port:p.a2aPort});assert.equal(cfg.sessionId,undefined);assert.match(cfg.agentCmd,/dist\/host\/acp.js/);assert.equal(identity.clientId,name+'-stable');assert.equal(identity.reportServer.name,'codex-inbox');assert.equal(identity.reportServer.command,process.execPath);assert.deepEqual(identity.reportServer.args,[join(f.root,'dist/mcp/inbox.js'),f.project,name]);
+  const peerCalls=(await readFile(join(p.directory,'http-calls.jsonl'),'utf8')).trim().split('\n').map(JSON.parse).filter(c=>c.url==='/prompt');assert.equal(peerCalls.length,0);
+  const state=JSON.parse(await readFile(join(p.directory,'.acp-connector/state.json')));
+  assert.equal(state.sessionId,p.sessionId);assert.equal(state.network.peers[0].status,'approved');assert.ok(state.network.peers[0].auth.secret);
  }
  assert.equal((await invoke('list_reporting_bindings')).length,2);
  assert.equal((await invoke('ask_persona',{project:f.project,persona:'mira',text:'fixture-only'})).response,'fixture reply');
