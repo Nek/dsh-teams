@@ -28,4 +28,4 @@ Ask Codex to coordinate a team of persistent DeepSeek Harness chats in your proj
 
 Install Apple’s Command Line Tools, Codex CLI and DeepSeek Harness desktop. Match Node.js (with npm) and Python to [mise.toml](mise.toml). Run `node scripts/setup.mjs`, then follow steps 2 and 3 above.
 
-[Troubleshooting](docs/install.md) · [Team operations](docs/operations.md) · [Release notes](docs/releases.md) · [Maintainers](docs/maintainers.md) · [MIT license](LICENSE)
+[Troubleshooting](docs/install.md) · [Team operations](docs/operations.md) · [Changelog](CHANGELOG.md) · [Maintainers](docs/maintainers.md) · [MIT license](LICENSE)

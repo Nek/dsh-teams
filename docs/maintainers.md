@@ -66,4 +66,10 @@ To retire the patch, test the unmodified upstream release in a clean checkout. R
 2. Run `npm run check:privacy` with full history. It scans tracked files, compressed dependencies, reachable commits and metadata for personal paths, email, UUIDv7 identifiers, credentials, runtime files and unexpected binaries. Review new content manually too. Other identifiers and private text can escape pattern checks.
 3. Share a clean clone or `git archive`. Never zip an installed directory. Preserve [third-party notices](#dependencies).
 
-See [release policy and notes](releases.md) for versioning, tags and publication checks.
+## Versioning and releases
+
+Use [Semantic Versioning](https://semver.org/). Choose a patch for fixes, a minor version for backward-compatible features and a major version for breaking changes to commands, MCP tools or saved state. Desktop and model versions are independent.
+
+1. Before installing changed runtime behavior in Codex, run `npm version patch --no-git-tag-version` (or use `minor` or `major`). Commit both package files and the unreleased entry in [CHANGELOG.md](../CHANGELOG.md).
+2. After installation, compare the CLI version with `get_version` in the existing Codex chat. The CLI, MCP handshake and `get_version` all read `package.json`. [Restart the server](../README.md#version-and-updates) if they differ.
+3. Publish from `main` after the [checks](#build-and-test) and [privacy review](#privacy-and-sharing). Date the changelog entry and link the release. Verify the archive and installer before publishing the annotated `vMAJOR.MINOR.PATCH` tag and GitHub release. Never move a published tag. Use a new patch release for corrections.
