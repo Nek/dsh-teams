@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": [
+    "src/**/*.ts"
+  ],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node scripts/mutation-tests.mjs"
+  },
+  "coverageAnalysis": "off",
+  "files": [
+    "src/**/*",
+    "tests/**/*",
+    "fixtures/**/*",
+    "dist/host-plugin.mjs",
+    "package.json",
+    "scripts/**/*",
+    "dist/cleanup.mjs"
+  ],
+  "concurrency": 4,
+  "timeoutMS": 3000,
+  "reporters": [
+    "progress-append-only",
+    "clear-text",
+    "json",
+    "html"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation-runtime.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/mutation-runtime.html"
+  },
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  }
+}

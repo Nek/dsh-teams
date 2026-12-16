@@ -1,0 +1,55 @@
+[tools]
+node = "26.15.0"
+python = "3.15.3" # node-gyp compiles fs-ext during npm ci
+
+# Desktop integration checks, not automatic installations or exact requirements.
+[vars]
+tested_codex_cli = "0.178.0"
+tested_harness_desktop = "0.3.0-rc.3"
+
+[tasks.setup]
+description = "Check, build, test and register DSH Teams in Codex"
+depends = ["doctor"]
+run = "node scripts/setup.mjs"
+
+[tasks.test]
+description = "Smoke-test the built package with isolated fixtures"
+run = "npm run test:package"
+
+[tasks.doctor]
+description = "Check macOS prerequisites without contacting a model"
+run = '''
+set -eu
+xcode-select -p
+xcrun --find clang++
+git --version
+python3 --version
+make --version >/dev/null
+node --version
+npm --version
+echo "Codex CLI reference version {{vars.tested_codex_cli}}"
+codex --version
+codex mcp --help >/dev/null
+queue=$(codex queue --help)
+for flag in --thread --message; do
+  echo "$queue" | grep -q -- "$flag" || { echo "Missing codex queue $flag" >&2; exit 1; }
+done
+app="/Applications/DeepSeek Harness.app"
+if [ ! -x "$app/Contents/MacOS/DeepSeek Harness" ]; then
+  echo "Install the DeepSeek Harness desktop app at $app" >&2
+  exit 1
+fi
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+echo "DeepSeek Harness desktop $version"
+if [ "$version" != "{{vars.tested_harness_desktop}}" ]; then
+  echo "Warning: desktop checks used {{vars.tested_harness_desktop}}. Review docs/install.md before starting a team." >&2
+fi
+'''
+
+[tasks.update]
+description = "Install the newest stable release from this checkout's Git origin"
+run = "node scripts/update.mjs"
+
+[tasks.version]
+description = "Print the installed DSH Teams version"
+run = "node dist/cli.js --version"

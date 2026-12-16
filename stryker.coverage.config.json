@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": [
+    "scripts/check-coverage.mjs",
+    "scripts/coverage.mjs"
+  ],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node --experimental-test-module-mocks --test tests/coverage-gate.test.mjs tests/coverage-runner.test.mjs"
+  },
+  "coverageAnalysis": "off",
+  "files": [
+    "package.json",
+    "scripts/check-coverage.mjs",
+    "tests/coverage-gate.test.mjs",
+    "scripts/coverage.mjs",
+    "tests/coverage-runner.test.mjs"
+  ],
+  "concurrency": 4,
+  "timeoutMS": 3000,
+  "reporters": [
+    "clear-text",
+    "json",
+    "html"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/coverage-gate-mutation.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/coverage-gate-mutation.html"
+  },
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  }
+}

@@ -1,0 +1,27 @@
+.runtime/
+node_modules/
+.stryker-tmp/
+reports/
+coverage/
+.DS_Store
+
+/dist/
+
+# Local installation data and generated/private execution records.
+.env
+.env.*
+.dhs-team/
+.dhs-team.retired-*/
+.dsh-team/
+.dsh-team.retired-*/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.pem
+*.key
+/teams/
+**/evidence/**
+.npm-cache/
+
+/coverage-baseline.json.tmp

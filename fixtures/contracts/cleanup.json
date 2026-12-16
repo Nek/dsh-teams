@@ -1,0 +1,68 @@
+[
+  {
+    "name": "prepare_project_cleanup",
+    "description": "Prepare a 10-minute named plan to archive all sessions in one project, remove its DSH registration, retire local team configuration and remove future bindings. Preserves histories and files. Does not execute cleanup. Stop adapters and resolve work first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "project_cleanup_status",
+    "description": "Inspect a cleanup plan and its durable outcome. Uncertain means inspect, never automatically retry.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "execute_project_cleanup",
+    "description": "Execute only after the MCP client obtains explicit human form confirmation of the exact saved plan. No approval argument or automatic fallback. Refuses stale, expired, used or busy plans. Archives sessions (not permanent deletion) and removes project registration. Stop adapters and drain the reporting worker first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

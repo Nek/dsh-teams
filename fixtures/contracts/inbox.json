@@ -1,0 +1,36 @@
+[
+  {
+    "name": "report_progress",
+    "description": "Queue an actionable report to Codex. Do not send routine heartbeats.",
+    "inputSchema": {
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "title": "report_progressArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ask_decision",
+    "description": "Ask the human through Codex. Return and wait for a later decision message; do not choose.",
+    "inputSchema": {
+      "properties": {
+        "question": {
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "ask_decisionArguments",
+      "type": "object"
+    }
+  }
+]

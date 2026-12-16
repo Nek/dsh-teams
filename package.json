@@ -1,0 +1,41 @@
+{
+  "name": "dsh-teams",
+  "version": "1.0.2",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run build && npm run check && npm run test:coverage",
+    "test:mutation": "npm run test:mutation:ts && npm run test:mutation:portability && npm run test:mutation:coverage",
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test:ts": "node --experimental-test-module-mocks --test --test-timeout=15000 tests/*.test.ts tests/*.test.mjs",
+    "test:mutation:ts": "stryker run stryker.typescript.config.json",
+    "test:soak": "node --expose-gc scripts/soak.mjs",
+    "setup": "npm ci --no-audit --no-fund && npm run build && npm run setup:adapter",
+    "setup:adapter": "node scripts/install-adapter.mjs",
+    "check:privacy": "node scripts/check-privacy.mjs --history",
+    "test:package": "node --experimental-test-module-mocks scripts/package-smoke.mjs",
+    "test:coverage": "node scripts/coverage.mjs",
+    "test:retention": "node --expose-gc --test dependencies/posipaki-retention/retention.test.mjs && node dependencies/posipaki-retention/mutation-check.mjs",
+    "test:mutation:coverage": "stryker run stryker.coverage.config.json",
+    "test:mutation:portability": "stryker run stryker.portability.config.json"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@types/fs-ext": "2.0.3",
+    "@types/node": "26.6.6",
+    "c8": "12.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.9.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "fs-ext": "2.1.1",
+    "posipaki": "file:dependencies/posipaki-retention/posipaki-0.47.0-retention.1.tgz"
+  },
+  "engines": {
+    "node": ">=26.8.2"
+  }
+}

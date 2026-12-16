@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {Store} from '../src/reporting/store.ts';
+const thread='00000000-0000-0000-0000-000000000001';
+test('cleanup fence rejects all new scoped work and prevents worker admission, preserving other projects',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'dsh-cleanup-fence-'));const store=new Store(join(root,'db.sqlite'));
+ t.after(async()=>{store.close();await rm(root,{recursive:true,force:true});});
+ for(const project of ['/target','/other'])store.bind(project,'mira','session-'+project,thread);
+ const blocked=store.submit('/target','mira',[{type:'text',text:'pending'}]);const allowed=store.submit('/other','mira',[{type:'text',text:'allowed'}]);
+ const decision=store.report('/target','mira','decision','test?');
+ store.db.exec('CREATE TABLE IF NOT EXISTS cleanup_fences(project TEXT PRIMARY KEY, plan_id TEXT NOT NULL)');
+ store.db.prepare('INSERT INTO cleanup_fences VALUES(?,?)').run('/target','plan');
+ assert.throws(()=>store.bind('/target','new','new',thread),/cleanup/i);
+ assert.throws(()=>store.submit('/target','mira',[{}]),/cleanup/i);
+ assert.throws(()=>store.report('/target','mira','status','new'),/cleanup/i);
+ assert.throws(()=>store.answer(decision,'yes'),/cleanup/i);
+ assert.equal(store.claim('jobs').id,allowed);assert.equal(store.claim('jobs'),undefined);assert.equal(store.claim('outbox'),undefined);
+ assert.equal(store.getJob(blocked).state,'pending');assert.equal(store.reports()[0].answer,null);
+ store.bind('/other','new','new',thread);assert.equal(store.binding('/other','new').session,'new');
+});
+test('lifecycle fence inspection stays read-only and closes handles on both outcomes',async t=>{
+ const {DatabaseSync}=await import('node:sqlite'),{assertProjectOpen}=await import('../src/reporting/store.ts');const root=await mkdtemp(join(tmpdir(),'dsh-cleanup-readonly-')),path=join(root,'db.sqlite3');const s=new Store(path);s.db.prepare('INSERT INTO cleanup_fences VALUES(?,?)').run('/target','plan');s.close();const opened=[],prepare=DatabaseSync.prototype.prepare,exec=DatabaseSync.prototype.exec;
+ t.after(async()=>{for(const db of opened)if(db.isOpen)db.close();await rm(root,{recursive:true,force:true});});
+ t.mock.method(DatabaseSync.prototype,'prepare',function(...args){opened.push(this);return prepare.apply(this,args);});
+ t.mock.method(DatabaseSync.prototype,'exec',function(sql){if(sql==='PRAGMA busy_timeout=30000')assert.throws(()=>exec.call(this,'CREATE TABLE forbidden_write(x)'),/readonly/);return exec.call(this,sql);});
+ assertProjectOpen(path,'/other');assert.throws(()=>assertProjectOpen(path,'/target'),/cleanup/);assert.equal(opened.length,4);assert(opened.every(db=>!db.isOpen));
+});

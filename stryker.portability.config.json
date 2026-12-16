@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": ["scripts/install-adapter.mjs", "scripts/check-privacy.mjs"],
+  "testRunner": "command",
+  "commandRunner": {"command": "node --test tests/install-adapter.test.mjs tests/privacy.test.mjs"},
+  "coverageAnalysis": "off",
+  "files": ["scripts/install-adapter.mjs", "scripts/check-privacy.mjs", "tests/install-adapter.test.mjs", "tests/privacy.test.mjs", "package.json"],
+  "concurrency": 4,
+  "timeoutMS": 3000,
+  "reporters": ["progress-append-only", "clear-text", "json"],
+  "jsonReporter": {"fileName": "reports/mutation-portability.json"},
+  "thresholds": {"high": 95, "low": 90, "break": 90}
+}

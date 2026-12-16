@@ -1,0 +1,419 @@
+[
+  {
+    "name": "get_version",
+    "description": "Show the running DSH Teams coordinator version without opening a project or contacting a model.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_projects",
+    "description": "List native DSH projects using the existing registration API.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_projectsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_project",
+    "description": "Create a persistent filesystem project and native DSH workspace.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "title"
+      ],
+      "title": "create_projectArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "add_persona",
+    "description": "Create a visible persistent persona, or adopt the supplied existing session.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "session": {
+          "default": "",
+          "title": "Session",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "persona",
+        "title",
+        "role"
+      ],
+      "title": "add_personaArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "team_lifecycle",
+    "description": "Manage adapters without disposing desktop-owned sessions. Stop refuses busy work.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "start",
+            "stop",
+            "status",
+            "sync"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "action"
+      ],
+      "title": "team_lifecycleArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "setup_team",
+    "description": "Prepare an existing team: bridge/adapters, registration, reporting bindings and worker. Preserves sessions; refuses partial/mismatched running teams. Failures name their stage; inspect before retrying.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "coordinator_thread": {
+          "title": "Coordinator Thread",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "coordinator_thread"
+      ],
+      "title": "setup_teamArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ask_persona",
+    "description": "Wait for one persona response through the shared DSH host bridge. Timeout is not cancellation.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "persona",
+        "text"
+      ],
+      "title": "ask_personaArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "persona_models",
+    "description": "List ACP model options or select an exact provider/model ID. DSH also saves its default.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "model_id": {
+          "default": "",
+          "title": "Model Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "persona"
+      ],
+      "title": "persona_modelsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "cancel_request",
+    "description": "Cancel only the named bridge request; never an unrelated human turn.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "persona",
+        "request_id"
+      ],
+      "title": "cancel_requestArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "configure_reporting",
+    "description": "Bind this persona's future reports to the given Codex chat; start the local worker.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "coordinator_thread": {
+          "title": "Coordinator Thread",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "persona",
+        "coordinator_thread"
+      ],
+      "title": "configure_reportingArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_reporting_bindings",
+    "description": "Read current project/persona/session/coordinator bindings in project/persona order. Does not start workers or change routing.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_reporting_bindingsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Result",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "list_reporting_bindingsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_jobs",
+    "description": "Read all job summaries in admission order, including pending/running/uncertain work. Use job_status for content/results; never automatically retry uncertain work.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_jobsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Result",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "list_jobsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "submit_job",
+    "description": "Submit durable background work. Optional images are absolute local raster paths. Start team and configure reporting first.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "persona": {
+          "title": "Persona",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "images": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Images"
+        }
+      },
+      "required": [
+        "project",
+        "persona",
+        "text"
+      ],
+      "title": "submit_jobArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "job_status",
+    "description": "Inspect execution/result/error; uncertain means do not automatically resubmit.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "job_statusArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "cancel_job",
+    "description": "Cancel a pending job locally, or its exact running DSH request; never force-send or cancel human work.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "cancel_jobArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_reports",
+    "description": "Inspect reports, queue receipts and open decisions. Queued is not proof of human receipt.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_reportsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Result",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "list_reportsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "answer_decision",
+    "description": "Record the human's actual answer and submit one continuation to the originating persona.",
+    "inputSchema": {
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "answer"
+      ],
+      "title": "answer_decisionArguments",
+      "type": "object"
+    }
+  }
+]
